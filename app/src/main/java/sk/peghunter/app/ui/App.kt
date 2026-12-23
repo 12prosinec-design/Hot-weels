@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import sk.peghunter.app.*
+import sk.peghunter.app.R
 
 fun openUrl(ctx: Context, url: String) {
     try {
