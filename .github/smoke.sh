@@ -2,6 +2,14 @@
 # Installs the APK, opens the camera scanner and presses random buttons. Any crash fails the build.
 set -euo pipefail
 A=sk.peghunter.app
+adb install debug.apk
+adb install -t test.apk
+adb logcat -c
+adb shell am instrument -w -e class $A.WalkTest $A.test/androidx.test.runner.AndroidJUnitRunner | tee walk.txt
+adb pull /sdcard/Android/data/$A/files/screens . || true
+if ! grep -q "^OK (" walk.txt; then adb logcat -d | grep -A25 "FATAL EXCEPTION" | head -60; echo "LIVE walk FAILED"; exit 1; fi
+adb uninstall $A.test
+adb uninstall $A
 adb install -g PegHunter.apk
 adb logcat -c
 adb shell am start -W -n $A/.MainActivity

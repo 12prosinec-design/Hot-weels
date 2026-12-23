@@ -118,7 +118,9 @@ object WikiSync {
                 val key = toy.ifEmpty { "$number-${rarity.name}-${norm(name)}" }
                 val id = "$year-$key"
                 if (id !in out) out[id] = Car(
-                    id, year, name, rarity, toy, number, cell(iSeries), cell(iSeriesNo), image = img,
+                    id, year, name, rarity, toy, number,
+                    cell(iSeries).replace(Regex("(?i)(super )?treasure hunt|new in mainline|\\bTBD\\b"), "").trim(),
+                    cell(iSeriesNo).takeIf { c -> c.any(Char::isDigit) }.orEmpty(), image = img,
                 )
             }
         }

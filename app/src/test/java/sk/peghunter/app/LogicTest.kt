@@ -44,7 +44,7 @@ class LogicTest {
     @Test fun wikiTable() {
         val html = """<table class="wikitable"><tbody>
           <tr><th>Toy #</th><th>Col.#</th><th>Model Name</th><th>Series</th><th>Series #</th><th>Photo</th></tr>
-          <tr><td>JJM17</td><td>063</td><td><a>Ferrari F40 Competizione</a><br><b>Super Treasure Hunt</b></td><td rowspan="2">Ferrari</td><td>3/5</td>
+          <tr><td>JJM17</td><td>063</td><td><a>Ferrari F40 Competizione</a><br><b>Super Treasure Hunt</b></td><td rowspan="2">TBD Ferrari Super Treasure Hunt</td><td>3/5</td>
             <td><img src="data:image/gif;base64,x" data-src="https://static.wikia.nocookie.net/hotwheels/images/a/ab/F40.jpg/revision/latest/scale-to-width-down/75?cb=1"></td></tr>
           <tr><td>JJK01</td><td>064</td><td>Some Car (2nd Color)</td><td>4/5</td><td><img src="https://static.wikia.nocookie.net/hotwheels/images/9/9a/Image_Not_Available.jpg"></td></tr>
         </tbody></table>"""
@@ -52,9 +52,10 @@ class LogicTest {
         assertEquals(2, got.size)
         assertEquals("Ferrari F40 Competizione", got[0].name)
         assertEquals(Rarity.STH, got[0].rarity)
+        assertEquals(Rarity.MAINLINE, got[1].rarity)
         assertEquals("63", got[0].number)
         assertTrue(got[0].image.contains("/scale-to-width-down/400?"))
-        assertEquals("Ferrari", got[1].series)
+        assertEquals("Ferrari", got[0].series)
         assertEquals("4/5", got[1].seriesNo)
         assertEquals("", got[1].image)
 

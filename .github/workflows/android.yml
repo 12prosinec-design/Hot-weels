@@ -20,15 +20,12 @@ jobs:
       - name: Tests
         run: ./gradlew testDebugUnitTest --stacktrace
         env: { LIVE_CHECK: "1" }
-      - name: Update README screenshots
-        if: always() && contains(github.event.head_commit.message, '[screens]')
-        run: |
-          mkdir -p docs/screens && cp app/build/screens/*.png docs/screens/
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/screens && git commit -m "Update screenshots" && git push
       - name: Build APK
-        run: ./gradlew assembleRelease && cp app/build/outputs/apk/release/app-release.apk PegHunter.apk
+        run: |
+          ./gradlew assembleRelease assembleDebug assembleDebugAndroidTest
+          cp app/build/outputs/apk/release/app-release.apk PegHunter.apk
+          cp app/build/outputs/apk/debug/app-debug.apk debug.apk
+          cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk test.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -38,7 +35,7 @@ jobs:
             app/build/reports/tests
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: PegHunter.apk }
+        with: { name: apk, path: "*.apk" }
 
   smoke:
     needs: build
@@ -60,6 +57,13 @@ jobs:
           target: google_apis
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
           script: bash .github/smoke.sh
+      - name: Update README screenshots
+        if: always() && contains(github.event.head_commit.message, '[screens]')
+        run: |
+          rm -f docs/screens/* && mkdir -p docs/screens && cp screens/*.jpg docs/screens/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/screens && git commit -m "Update screenshots" && git pull --rebase && git push
 
   release:
     needs: smoke

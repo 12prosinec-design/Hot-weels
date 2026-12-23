@@ -17,6 +17,7 @@ android {
         targetSdk = 35
         versionCode = build
         versionName = "1.0.$build"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
 
@@ -86,5 +87,9 @@ dependencies {
     testImplementation("org.robolectric:robolectric:4.14.1")
     testImplementation(bom)
     testImplementation("androidx.compose.ui:ui-test-junit4")
+    androidTestImplementation(bom)
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

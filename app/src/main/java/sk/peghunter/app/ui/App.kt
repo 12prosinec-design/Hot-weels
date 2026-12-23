@@ -121,7 +121,7 @@ fun HomeScreen(vm: AppVm, ui: Ui) {
     val ctx = LocalContext.current
     val hunt = remember(ui.cars) {
         val y = ui.cars.filter { it.rarity == Rarity.STH }.maxOfOrNull { it.year }
-        ui.cars.filter { it.year == y && it.rarity == Rarity.STH }.sortedBy { it.case }
+        ui.cars.filter { it.year == y && it.rarity == Rarity.STH }.sortedBy { it.case.ifEmpty { "~" } }
     }
     LazyColumn(contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
