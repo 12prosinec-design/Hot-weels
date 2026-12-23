@@ -20,6 +20,13 @@ jobs:
       - name: Tests
         run: ./gradlew testDebugUnitTest --stacktrace
         env: { LIVE_CHECK: "1" }
+      - name: Update README screenshots
+        if: always() && contains(github.event.head_commit.message, '[screens]')
+        run: |
+          mkdir -p docs/screens && cp app/build/screens/*.png docs/screens/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screens && git commit -m "Update screenshots" && git push
       - name: Build APK
         run: ./gradlew assembleRelease && cp app/build/outputs/apk/release/app-release.apk PegHunter.apk
       - uses: actions/upload-artifact@v4

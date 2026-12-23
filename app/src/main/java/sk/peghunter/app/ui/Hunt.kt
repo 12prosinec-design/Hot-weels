@@ -36,7 +36,7 @@ fun HuntScreen(vm: AppVm, ui: Ui) {
                     Panel {
                         Text(tr("Supers of $y: you have $have of ${supers.size}", "Supery $y: máš $have z ${supers.size}"), style = MaterialTheme.typography.titleMedium)
                         LinearProgressIndicator({ if (supers.isEmpty()) 0f else have.toFloat() / supers.size }, Modifier.fillMaxWidth().padding(top = 8.dp))
-                        if (y == 2027) Text(tr("Reported by collectors for cases A to F. Later cases are not known yet.", "Podľa zberateľov, kartóny A až F. Ďalšie zatiaľ nie sú známe."), Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall)
+                        if (supers.size < 15 && y >= 2027) Text(tr("Reported by collectors so far. Mattel publishes no official list and more cases will follow.", "Zatiaľ hlásené zberateľmi. Mattel oficiálny zoznam nevydáva a ďalšie kartóny ešte prídu."), Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 list.groupBy { it.case }.toSortedMap(compareBy { it.ifEmpty { "~" } }).forEach { (c, cars) ->

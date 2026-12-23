@@ -33,8 +33,13 @@ class ScreensTest {
     private fun tab(name: String) = rule.onAllNodesWithText(name).onLast().performClick()
 
     @Test fun walk() {
-        rule.waitUntil(20_000) { rule.onAllNodesWithText("EN").fetchSemanticsNodes().isNotEmpty() || rule.onAllNodesWithText("SK").fetchSemanticsNodes().isNotEmpty() }
-        rule.waitUntil(20_000) { rule.onAllNodesWithText("Your garage is empty").fetchSemanticsNodes().isNotEmpty() }
+        val vm = androidx.lifecycle.ViewModelProvider(rule.activity)[AppVm::class.java]
+        rule.waitUntil(20_000) { vm.ui.value.ready }
+        rule.waitForIdle()
+        println("LIVE screen: ready, language ${vm.ui.value.lang}, owned ${vm.ui.value.garage.owned.size}")
+        rule.onRoot().printToLog("walk")
+        vm.settings { it.copy(lang = Lang.EN) }
+        rule.onNodeWithText("Your garage is empty").assertExists()
         shot("home-en")
         rule.onNodeWithText("SK").performClick()
         rule.onNodeWithText("Tvoja garáž je prázdna").assertExists()
@@ -60,6 +65,9 @@ class ScreensTest {
         rule.onNodeWithText("Vyzerá to na Super Treasure Hunt").assertExists(); shot("check")
         tab("Sken"); shot("scan")
         tab("Domov"); shot("home")
+        rule.runOnUiThread { vm.open(Screen.Guide) }; shot("guide")
+        rule.runOnUiThread { vm.open(Screen.News) }; shot("news")
+        tab("Domov")
         rule.onNodeWithContentDescription("Nastavenia").performClick(); shot("settings")
         rule.onNodeWithText("Tmavý").performClick(); tab("Domov"); shot("home-dark")
         rule.runOnUiThread { rule.activity.recreate() }
