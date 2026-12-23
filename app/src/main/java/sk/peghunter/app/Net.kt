@@ -88,6 +88,19 @@ object News {
 object Rates {
     const val URL = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
 
+    /** The same ECB rates as JSON. Some phones do not trust the certificate of the ECB site itself. */
+    const val MIRROR = "https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD,CZK"
+
+    fun load(): Pair<String, Map<String, Double>> =
+        runCatching { parse(Http.send(URL)) }.getOrElse { parseMirror(Http.send(MIRROR)) }
+
+    fun parseMirror(body: String): Pair<String, Map<String, Double>> {
+        val o = json.parseToJsonElement(body).jsonObject
+        val m = o.getValue("rates").jsonObject.mapValues { it.value.jsonPrimitive.doubleOrNull ?: 0.0 }.filterValues { it > 0 }
+        if ("USD" !in m) throw IOException("No rates in response")
+        return o["date"]?.jsonPrimitive?.contentOrNull.orEmpty() to m
+    }
+
     fun parse(xml: String): Pair<String, Map<String, Double>> {
         val date = Regex("time=['\"]([0-9]{4}-[0-9]{2}-[0-9]{2})['\"]").find(xml)?.groupValues?.get(1).orEmpty()
         val m = Regex("currency=['\"]([A-Z]{3})['\"]\\s+rate=['\"]([\\d.]+)['\"]").findAll(xml)

@@ -322,7 +322,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     }
 
     fun refreshRates() = viewModelScope.launch(Dispatchers.IO) {
-        runCatching { Rates.parse(Http.send(Rates.URL)) }.onSuccess { (d, m) ->
+        runCatching { Rates.load() }.onSuccess { (d, m) ->
             settings { it.copy(rates = it.rates + m, ratesDate = d) }
         }
     }

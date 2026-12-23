@@ -78,7 +78,7 @@ class WalkTest {
         val (d, r) = Rates.parse("<Cube time='2026-12-22'><Cube currency='USD' rate='1.07'/><Cube currency='CZK' rate='24.3'/></Cube>")
         org.junit.Assert.assertEquals("2026-12-22", d)
         org.junit.Assert.assertEquals(1.07, r.getValue("USD"), 0.0)
-        val live = runCatching { Rates.parse(Http.send(Rates.URL)).toString() }.getOrElse { it.toString() }
+        val live = runCatching { Rates.load().toString() }.getOrElse { it.toString() }
         android.util.Log.i("walk", "LIVE device rates: $live")
     }
 

@@ -100,6 +100,8 @@ class LogicTest {
         val (d, r) = Rates.parse("<Cube time='2026-12-22'><Cube currency='USD' rate='1.1712'/><Cube currency='CZK' rate='24.3'/><Cube currency='JPY' rate='180'/></Cube>")
         assertEquals("2026-12-22", d)
         assertEquals(mapOf("USD" to 1.1712, "CZK" to 24.3), r)
+        assertEquals("2026-12-22" to mapOf("CZK" to 24.3, "USD" to 1.07),
+            Rates.parseMirror("""{"amount":1.0,"base":"EUR","date":"2026-12-22","rates":{"CZK":24.3,"USD":1.07}}"""))
     }
 
     @Test fun aiAnswer() {
