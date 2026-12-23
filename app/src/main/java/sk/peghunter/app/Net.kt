@@ -89,7 +89,7 @@ object Rates {
     const val URL = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
 
     fun parse(xml: String): Pair<String, Map<String, Double>> {
-        val date = Regex("time=['\"]([\\d-]+)['\"]").find(xml)?.groupValues?.get(1).orEmpty()
+        val date = Regex("time=['\"]([0-9]{4}-[0-9]{2}-[0-9]{2})['\"]").find(xml)?.groupValues?.get(1).orEmpty()
         val m = Regex("currency=['\"]([A-Z]{3})['\"]\\s+rate=['\"]([\\d.]+)['\"]").findAll(xml)
             .associate { it.groupValues[1] to it.groupValues[2].toDouble() }
             .filterKeys { it == "USD" || it == "CZK" }.filterValues { it > 0 }

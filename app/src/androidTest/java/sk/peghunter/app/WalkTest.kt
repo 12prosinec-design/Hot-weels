@@ -74,6 +74,14 @@ class WalkTest {
     }
 
 
+    @Test fun ratesWorkOnTheDevice() {
+        val (d, r) = Rates.parse("<Cube time='2026-12-22'><Cube currency='USD' rate='1.07'/><Cube currency='CZK' rate='24.3'/></Cube>")
+        org.junit.Assert.assertEquals("2026-12-22", d)
+        org.junit.Assert.assertEquals(1.07, r.getValue("USD"), 0.0)
+        val live = runCatching { Rates.parse(Http.send(Rates.URL)).toString() }.getOrElse { it.toString() }
+        android.util.Log.i("walk", "LIVE device rates: $live")
+    }
+
     @Test fun scannerReadsCards() {
         val vm = androidx.lifecycle.ViewModelProvider(rule.activity)[AppVm::class.java]
         rule.waitUntil(20_000) { vm.ui.value.ready }
