@@ -60,7 +60,7 @@ class WalkTest {
         tab("Lov"); shot("hunt")
         rule.onNodeWithText("Najcennejšie").performClick(); shot("hunt-value")
         rule.onNodeWithText("Je to Super?").performClick()
-        rule.onAllNodesWithText("Áno").let { y -> repeat(4) { i -> y[i].performClick() } }
+        rule.onAllNodesWithText("Áno").let { y -> repeat(4) { i -> y[i].performScrollTo().performClick() } }
         rule.onNodeWithText("Vyzerá to na Super Treasure Hunt").assertExists(); shot("check")
         tab("Sken"); shot("scan")
         tab("Domov"); shot("home")

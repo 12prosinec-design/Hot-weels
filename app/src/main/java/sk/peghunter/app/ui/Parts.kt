@@ -179,7 +179,7 @@ fun CarPicture(car: Car, modifier: Modifier = Modifier, photo: String? = null) {
 }
 
 @Composable
-fun RarityTag(r: Rarity) {
+fun RarityTag(r: Rarity, short: Boolean = false) {
     val (bg, fg) = when (r) {
         Rarity.STH -> Gold to Ink
         Rarity.GRAIL -> Ink to Gold
@@ -189,7 +189,7 @@ fun RarityTag(r: Rarity) {
         Rarity.MAINLINE -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
     }
     Text(
-        r.label(LocalLang.current), color = fg, style = MaterialTheme.typography.labelMedium,
+        if (short && r == Rarity.STH) "Super TH" else r.label(LocalLang.current), color = fg, style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.Bold, maxLines = 1,
         modifier = Modifier.background(bg, RoundedCornerShape(4.dp)).padding(horizontal = 7.dp, vertical = 2.dp),
     )
@@ -221,6 +221,7 @@ fun subtitle(c: Car): String = listOf(
     c.series, c.toy,
 ).filter { it.isNotEmpty() }.joinToString("  ·  ")
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CarRow(ui: Ui, car: Car, modifier: Modifier = Modifier, trailing: @Composable (() -> Unit)? = null, onClick: () -> Unit) {
     val p = Pricing.of(car, Pack.CARD, ui.settings)
@@ -231,9 +232,9 @@ fun CarRow(ui: Ui, car: Car, modifier: Modifier = Modifier, trailing: @Composabl
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(car.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(subtitle(car), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    RarityTag(car.rarity)
-                    if (car.case.isNotEmpty()) Text(tr("Case ${car.case}", "Kartón ${car.case}"), style = MaterialTheme.typography.labelMedium)
+                FlowRow(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RarityTag(car.rarity, short = true)
+                    if (car.case.isNotEmpty()) Text(tr("Case ${car.case}", "Kartón ${car.case}"), maxLines = 1, style = MaterialTheme.typography.labelMedium)
                     if (car.id in ui.ownedIds) Icon(Icons.Filled.Check, tr("Owned", "Mám"), Modifier.size(18.dp), tint = Color(0xFF1E9A50))
                     if (car.id in ui.wishIds) Icon(Icons.Filled.Favorite, tr("Wanted", "Hľadám"), Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
                 }

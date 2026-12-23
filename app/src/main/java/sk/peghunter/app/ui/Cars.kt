@@ -220,6 +220,7 @@ fun AmountField(v: String, s: Settings, valid: Boolean, label: String? = null, o
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OwnedRow(ui: Ui, o: Owned, onClick: () -> Unit) {
     val l = LocalLang.current
@@ -232,8 +233,8 @@ fun OwnedRow(ui: Ui, o: Owned, onClick: () -> Unit) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text((if (o.qty > 1) "${o.qty}× " else "") + c.name, style = MaterialTheme.typography.titleMedium)
                 Text("${c.year}  ·  ${o.pack.label(l)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    RarityTag(c.rarity)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RarityTag(c.rarity, short = true)
                     if (o.forTrade) Text(tr("For trade", "Na výmenu"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
                 }
             }
