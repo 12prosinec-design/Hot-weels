@@ -63,6 +63,8 @@ class LogicTest {
         val f40 = merged.first { it.id == "2026-JJM17" }
         assertEquals(153.0, f40.usd!!, 0.0)
         assertTrue(f40.image.isNotEmpty())
+        val again = Catalog.merge(cars, listOf(Car("2026-x", 2026, "Ferrari F-40 Competizione", Rarity.STH, number = "63")))
+        assertEquals(cars.size, again.size)
         assertEquals("Hi", WikiPage.html("""{"parse":{"title":"x","text":"Hi"}}"""))
     }
 
@@ -119,8 +121,8 @@ class LogicTest {
         fun check(n: String, f: () -> String) = println("LIVE $n: " + runCatching(f).getOrElse { "FAILED ${it.message?.take(120)}" })
         check("ECB") { Rates.parse(Http.send(Rates.URL)).toString() }
         News.FEEDS.forEach { (s, u) -> check(s) { News.parse(s, Http.send(u)).let { "${it.size} items, dated ${it.count { i -> i.timeMs > 0 }}" } } }
-        listOf(2027, 2025, 2012, 2000).forEach { y ->
-            check("Wiki $y") { WikiSync.parse(y, WikiPage.html(Http.send(WikiSync.url(y)))).let { c -> "${c.size} cars, ${c.count { it.image.isNotEmpty() }} photos, ${c.count { it.toy.isNotEmpty() }} codes" } }
+        listOf(2027, 2026, 2025, 2014, 2012, 2007).forEach { y ->
+            check("Wiki $y") { WikiSync.parse(y, WikiPage.html(Http.send(WikiSync.url(y)))).let { c -> "${c.size} cars, ${c.count { it.image.isNotEmpty() }} photos, ${c.count { it.toy.isNotEmpty() }} codes, ${c.count { it.rarity == Rarity.STH }} Supers, ${c.count { it.rarity == Rarity.TH }} hunts; after joining ${Catalog.merge(cars, c).count { it.year == y && it.rarity == Rarity.STH }} Supers, ${Catalog.merge(cars, c).count { it.year == y && it.rarity == Rarity.TH }} hunts" } }
         }
     }
 }

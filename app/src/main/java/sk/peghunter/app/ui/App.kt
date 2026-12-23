@@ -151,7 +151,7 @@ fun HomeScreen(vm: AppVm, ui: Ui) {
                 Text(tr("Scan a car", "Skenovať auto"), style = MaterialTheme.typography.titleMedium)
             }
         }
-        if (ui.syncedYears.isEmpty()) item { SyncPanel(vm, ui) }
+        if (ui.syncedYears.isEmpty() || ui.sync.running) item { SyncPanel(vm, ui) }
         item { Heading(tr("Supers to look for now", "Supery, ktoré teraz hľadať"), tr("All", "Všetky")) { vm.open(Screen.Hunt) } }
         items(hunt.take(3), key = { it.id }) { c -> CarRow(ui, c) { vm.open(Screen.Detail(c.id)) } }
         item { Heading(tr("News", "Novinky"), tr("All", "Všetky")) { vm.open(Screen.News) } }

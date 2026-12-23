@@ -31,10 +31,16 @@ object Catalog {
         val out = LinkedHashMap<String, Car>()
         bundled.forEach { out[it.id] = it }
         val byToy = bundled.filter { it.toy.isNotEmpty() }.associateBy { it.year to it.toy }
-        val byNumber = bundled.filter { it.toy.isEmpty() && it.number.isNotEmpty() }
-            .associateBy { Triple(it.year, it.number, it.rarity) }
+        fun plain(c: Car) = Matcher.fold(c.name).filter { it.isLetterOrDigit() }
+        // Sources write names and codes a little differently, so number and name are tried too.
+        val byNumber = bundled.filter { it.number.isNotEmpty() }.groupBy { Triple(it.year, it.number, it.rarity) }
+        val byName = bundled.groupBy { Triple(it.year, plain(it), it.rarity) }
         for (s in synced) {
-            val b = byToy[s.year to s.toy] ?: byNumber[Triple(s.year, s.number, s.rarity)]
+            val hunt = s.rarity == Rarity.STH || s.rarity == Rarity.TH
+            fun List<Car>?.fitting() = this?.firstOrNull { it.toy.isEmpty() || s.toy.isEmpty() || it.toy == s.toy || hunt }
+            val b = (if (s.toy.isEmpty()) null else byToy[s.year to s.toy])
+                ?: (if (s.number.isEmpty()) null else byNumber[Triple(s.year, s.number, s.rarity)].fitting())
+                ?: byName[Triple(s.year, plain(s), s.rarity)].fitting()
             if (b == null) {
                 out[s.id] = s
             } else {

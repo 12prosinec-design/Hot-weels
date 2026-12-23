@@ -1,7 +1,6 @@
 package sk.peghunter.app
 
 import android.graphics.Bitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import org.junit.Assert.assertEquals
@@ -22,7 +21,11 @@ class ScreensTest {
 
     private fun shot(name: String) {
         rule.waitForIdle()
-        val b = rule.onAllNodes(isRoot()).onFirst().captureToImage().asAndroidBitmap()
+        // Dialogs live in their own window, so the last root is the one on top.
+        val root = rule.onAllNodes(isRoot()).onLast().fetchSemanticsNode().root as androidx.compose.ui.platform.ViewRootForTest
+        val v = root.view.rootView
+        val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
+        rule.runOnUiThread { v.draw(android.graphics.Canvas(b)) }
         val f = File("build/screens/$name.png").apply { parentFile!!.mkdirs() }
         f.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }

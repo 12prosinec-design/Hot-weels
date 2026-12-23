@@ -76,7 +76,7 @@ data class Settings(
     val lang: Lang? = null,
     val currency: String = "EUR",
     /** Units of each currency for one euro. */
-    val rates: Map<String, Double> = mapOf("USD" to 1.17, "CZK" to 24.3),
+    val rates: Map<String, Double> = mapOf("USD" to 1.07, "CZK" to 24.5),
     val ratesDate: String = "",
     val dealerPct: Int = 50,
     val dark: Boolean? = null,
@@ -91,7 +91,7 @@ data class Price(val mid: Double, val low: Double, val high: Double, val basis: 
 object Pricing {
     fun of(car: Car, pack: Pack, s: Settings, mine: Double? = null): Price {
         if (mine != null) return Price(mine, mine, mine, Basis.MINE)
-        val rate = s.rates["USD"]?.takeIf { it > 0 } ?: 1.17
+        val rate = s.rates["USD"]?.takeIf { it > 0 } ?: 1.07
         val factor = if (car.rarity == Rarity.GRAIL) 1.0 else pack.factor
         car.usd?.let { val v = it * factor / rate; return Price(v, v * 0.75, v * 1.25, Basis.SOURCED) }
         val lo = car.rarity.low * factor / rate

@@ -103,8 +103,10 @@ class AppVm(app: Application) : AndroidViewModel(app) {
 
     @Volatile
     private var matcher = Matcher(emptyList())
-    private val text by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
-    private val barcodes by lazy { BarcodeScanning.getClient() }
+    private val textLazy = lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
+    private val text by textLazy
+    private val barcodesLazy = lazy { BarcodeScanning.getClient() }
+    private val barcodes by barcodesLazy
     private var scanJob: Job? = null
 
     init {
@@ -122,6 +124,8 @@ class AppVm(app: Application) : AndroidViewModel(app) {
             }
             refreshRates()
             refreshNews()
+            // First start: fetch the newest years by itself, older ones only on request.
+            if (_ui.value.syncedYears.isEmpty()) sync(WikiSync.YEARS.take(3))
         }
     }
 
@@ -417,7 +421,8 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
-        text.close(); barcodes.close()
+        if (textLazy.isInitialized()) text.close()
+        if (barcodesLazy.isInitialized()) barcodes.close()
     }
 
     companion object {

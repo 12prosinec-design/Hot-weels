@@ -68,7 +68,7 @@ object News {
     val FEEDS = listOf(
         "HW Headline" to "https://hwheadline.com/rss/",
         "Orange Track Diecast" to "https://orangetrackdiecast.com/feed/",
-        "Lamley Group" to "https://lamleygroup.com/feed/",
+        "Diecast Society" to "https://diecastsociety.com/feed/",
     )
 
     fun parse(source: String, xml: String): List<NewsItem> =
